@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>إسكندراني | Iskandarani — Travel, Translation, Processing & Student Services</title>
-  <meta name="description" content="Iskandarani — official paperwork, translation, student services and travel, requested online and finalized on WhatsApp." />
+  <title>إسكندراني | Iskandarani, Travel, Translation, Processing & Student Services</title>
+  <meta name="description" content="Iskandarani, official paperwork, translation, student services and travel, requested online and finalized on WhatsApp." />
   <link rel="icon" href="assets/logo-square.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
 </head>
 <body>
   <!-- ============ HEADER ============ -->
@@ -141,13 +141,13 @@
     </section>
 
     <!-- ============ FAQ ============ -->
-    <section class="section faq-section" id="faq">
+    <section class="section faq-section" id="faq" aria-labelledby="faqTitle">
       <div class="container narrow">
         <div class="section-head">
           <p class="kicker" data-i18n="faq.kicker"></p>
-          <h2 data-i18n="faq.title"></h2>
+          <h2 id="faqTitle" data-i18n="faq.title"></h2>
         </div>
-        <div class="faq" id="faqList"></div>
+        <div id="faqList"></div>
       </div>
     </section>
 
@@ -165,11 +165,14 @@
             </div>
           </div>
           <ul class="contact-list">
-            <li><svg class="ic"><use href="#i-phone"/></svg><span dir="ltr">+961 70 000 000</span></li>
-            <li><svg class="ic"><use href="#i-mail"/></svg><span>info@iskandarani.com</span></li>
-            <li><svg class="ic"><use href="#i-pin"/></svg><span data-i18n="contact.address"></span></li>
+            <li><svg class="ic"><use href="#i-phone"/></svg><span class="contact-phones" dir="ltr"><a href="tel:+96176767613">+961 76 767 613</a><a href="tel:+96178737613">+961 78 737 613</a><a href="tel:+9613737613">+961 3 737 613</a></span></li>
+            <li><svg class="ic"><use href="#i-mail"/></svg><a href="mailto:iskandarani.services1@gmail.com">iskandarani.services1@gmail.com</a></li>
+            <li><svg class="ic"><use href="#i-pin"/></svg><a id="contactMap" data-i18n="contact.address" href="https://www.google.com/maps?q=33.886451721191406,35.48838806152344&z=17&hl=en" target="_blank" rel="noopener"></a></li>
             <li><svg class="ic"><use href="#i-clock"/></svg><span data-i18n="contact.hours"></span></li>
           </ul>
+        </div>
+        <div class="contact-map">
+          <iframe id="contactMapFrame" title="Iskandarani on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://www.google.com/maps?q=33.886451721191406,35.48838806152344&z=17&hl=en&output=embed"></iframe>
         </div>
       </div>
     </section>
@@ -197,7 +200,7 @@
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>© 2026 Iskandarani. <span data-i18n="footer.rights"></span></span>
+      <span>© 2026 Iskandarani. <span data-i18n="footer.rights"></span> <a class="admin-link" href="admin.html">إدارة المتطلبات</a></span>
       <span class="tagline">DREAM • PLAN • ACHIEVE</span>
     </div>
   </footer>
@@ -354,7 +357,7 @@
     </defs>
   </svg>
 
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

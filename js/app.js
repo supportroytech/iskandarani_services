@@ -12,7 +12,7 @@
       "nav.services": "الخدمات", "nav.how": "كيف نعمل", "nav.why": "لماذا نحن", "nav.faq": "أسئلة شائعة", "nav.contact": "تواصل معنا", "nav.myRequests": "طلباتي",
       "hero.dream": "احلم", "hero.plan": "خطّط", "hero.achieve": "حقّق",
       "hero.title": "معاملاتك الرسمية، دراستك وسفرك<br><span>في مكان واحد</span>",
-      "hero.lead": "من إخراج القيد وجواز السفر إلى تسجيل الشركات، خدمات الكهرباء، الترجمة وتسجيل الطلاب — اختر الخدمة، املأ بياناتك، وأكمل طلبك معنا مباشرةً عبر واتساب.",
+      "hero.lead": "من إخراج القيد وجواز السفر إلى تسجيل الشركات، خدمات الكهرباء، الترجمة وتسجيل الطلاب. اختر الخدمة، املأ بياناتك، وأكمل طلبك معنا مباشرةً عبر واتساب.",
       "hero.searchPh": "ابحث عن خدمة… مثال: جواز سفر، براءة ذمة", "hero.searchBtn": "ابحث",
       "hero.statServices": "خدمة متاحة", "hero.statCats": "أقسام رئيسية", "hero.statWa": "متابعة مباشرة عبر واتساب",
       "hero.fc1": "متابعة حتى الإنجاز", "hero.fc2": "سرّية تامة لمستنداتك",
@@ -28,24 +28,61 @@
       "how.s3t": "أرسل عبر واتساب", "how.s3d": "يصلنا طلبك منظّماً على واتساب ونتواصل معك فوراً.",
       "how.s4t": "استلم معاملتك", "how.s4d": "نتابع كل خطوة حتى تستلم معاملتك منجزة.",
       "why.kicker": "لماذا إسكندراني", "why.title": "نوفّر عليك الوقت والتنقّل بين الدوائر",
-      "why.sub": "خبرة طويلة في المعاملات الرسمية، الترجمة، الخدمات الطلابية والسفر — مع متابعة شخصية من أول اتصال حتى الاستلام.",
+      "why.sub": "خبرة طويلة في المعاملات الرسمية، الترجمة، الخدمات الطلابية والسفر، مع متابعة شخصية من أول اتصال حتى الاستلام.",
       "why.cta": "ابدأ طلبك الآن",
       "why.f1t": "متابعة شخصية", "why.f1d": "شخص واحد يتابع معاملتك ويطلعك على كل جديد.",
       "why.f2t": "سرّية وأمان", "why.f2d": "نتعامل مع مستنداتك الشخصية بأعلى درجات الحرص.",
       "why.f3t": "سرعة في الإنجاز", "why.f3d": "معرفة دقيقة بالإجراءات تختصر الوقت والجهد.",
       "why.f4t": "خدمة داخل لبنان وخارجه", "why.f4d": "نخدم المقيمين والمغتربين وننجز معاملاتهم عن بُعد.",
-      "faq.kicker": "أسئلة شائعة", "faq.title": "إجابات سريعة",
-      "faq": [
-        ["هل يجب أن أحضر شخصياً؟", "في معظم المعاملات لا. يكفي إرسال المستندات المطلوبة وتفويض عند الحاجة، ونتولّى نحن المتابعة."],
-        ["كيف أعرف كلفة المعاملة؟", "بعد إرسال طلبك عبر واتساب نراجع التفاصيل ونرسل لك الكلفة والمدة المتوقعة قبل البدء."],
-        ["هل تخدمون المغتربين؟", "نعم، يمكن إنجاز الكثير من المعاملات للمقيمين خارج لبنان بموجب وكالة أو تفويض."],
-        ["هل يمكن طلب أكثر من خدمة معاً؟", "بالتأكيد. أضف كل الخدمات إلى «طلباتي» وأرسلها برسالة واحدة منظّمة."],
+      "faq.kicker": "أسئلة شائعة", "faq.title": "أسئلة شائعة عن المعاملات والسفر",
+      "faqGroups": [
+        {
+          title: "أسئلة عن الخدمات والمعاملات",
+          items: [
+            ["ما هي الخدمات التي يقدمها المكتب؟", "نقدّم معاملات الأحوال الشخصية والنفوس، الترجمة والتصديق، العقارات والمالية، تسجيل الشركات ووزارة العمل، السيارات والمواعيد، خدمات الكهرباء، الخدمات الطلابية، والسفر من تذاكر طيران وتأشيرات وحجوزات فنادق. كل خدمة موضّحة في دليل الخدمات مع المستندات المطلوبة."],
+            ["هل يمكن إنجاز المعاملات أونلاين؟", "نعم في معظم المعاملات. تختار الخدمة من الموقع، تملأ البيانات، وترسل الطلب عبر واتساب مع المستندات أو تفويض عند الحاجة، من دون حضور شخصي. إذا اشترطت الجهة الرسمية موعداً، نحجزه ونتابعه عنك."],
+            ["كم تستغرق مدة إنجاز المعاملة؟", "تختلف المدة حسب نوع المعاملة والجهة المختصة. بعد استلام طلبك على واتساب نرسل لك المدة المتوقعة قبل أن نبدأ."],
+            ["هل تختلف مدة الإنجاز حسب نوع المعاملة؟", "نعم. إخراج القيد أو جواز السفر لا يأخذ وقت تسجيل شركة أو حصر إرث أو ملف تأشيرة. نعطيك تقديراً خاصاً بطلبك قبل البدء."],
+            ["هل يمكن متابعة أكثر من معاملة في الوقت نفسه؟", "نعم. أضف كل الخدمات إلى «طلباتي» وأرسلها في رسالة واحدة. نتابع كل معاملة على حدة في الوقت نفسه."],
+            ["هل يمكن إرسال المستندات عبر الواتساب؟", "نعم. بعد تسجيل الطلب أرسل صوراً واضحة أو ملفاً ممسوحاً عن المستندات المطلوبة عبر واتساب."],
+          ],
+        },
+        {
+          title: "أسئلة عن الأسعار والدفع",
+          items: [
+            ["هل الأسعار ثابتة أم تختلف حسب نوع الخدمة؟", "الكلفة تختلف حسب نوع الخدمة وما يحتاجه الملف. نراجع طلبك ونرسل لك السعر قبل البدء، ولا نبدأ إلا بعد موافقتك."],
+            ["هل توجد رسوم إضافية غير تكلفة الخدمة؟", "إذا كانت المعاملة تحتاج رسوماً رسمية، مثل الطوابع أو رسوم وزارة أو بلدية، نوضحها لك منفصلة عن أتعاب المكتب قبل الموافقة."],
+            ["ما هي طرق الدفع المتاحة؟", "نتفق على طريقة الدفع معك عبر واتساب عند تأكيد الكلفة، وقبل البدء بالعمل."],
+            ["هل يجب دفع المبلغ مسبقاً أم بعد إنجاز المعاملة؟", "نحدد ذلك معك عند تأكيد الطلب، بحسب نوع المعاملة والرسوم الرسمية. لا نبدأ أي عمل قبل الاتفاق على الكلفة وموعد الدفع."],
+          ],
+        },
+        {
+          title: "أسئلة عن المستندات والمتابعة",
+          items: [
+            ["كيف أعرف ما هي الأوراق المطلوبة لكل معاملة؟", "افتح الخدمة في الموقع وستجد قائمة المستندات المطلوبة عادةً. إذا لزم مستند إضافي نبلغك عبر واتساب قبل المتابعة."],
+            ["ماذا يحدث إذا كانت المستندات غير مكتملة؟", "لا نقدّم المعاملة ناقصة. نبلغك بما ينقص ونستكمل الملف معك، ثم نتابع الإجراء."],
+            ["كيف يمكنني متابعة حالة معاملتي؟", "الشخص الذي يتابع ملفك يراسلك على واتساب عند كل مرحلة، من استلام الطلب حتى جهوز المعاملة."],
+            ["هل يتم إبلاغي عند الانتهاء من المعاملة؟", "نعم. نتواصل معك فور جهوز المعاملة ونتفق على الاستلام من المكتب أو التوصيل."],
+            ["هل يمكن استلام المستندات عن طريق التوصيل؟", "نعم. عند إرسال الطلب اختر «توصيل» أو «من المكتب»، ونتفق على التفاصيل معك عبر واتساب."],
+          ],
+        },
+        {
+          title: "أسئلة عن السفر والتأشيرات",
+          items: [
+            ["هل يساعد المكتب في تقديم طلبات التأشيرات؟", "نعم. نجهّز ملف التأشيرة، نحجز موعد السفارة أو القنصلية، ونتابع الطلب حتى صدور النتيجة."],
+            ["هل يضمن المكتب الحصول على الفيزا؟", "لا. قرار التأشيرة يعود للسفارة أو القنصلية، ولا يمكن لأي مكتب ضمان القبول. نحن نجهّز ملفاً مكتملاً ونتابع الموعد."],
+            ["هل يمكن حجز تذاكر الطيران من خلال المكتب؟", "نعم. حجز تذاكر الطيران من خدمات السفر لدينا. أرسل مدينة المغادرة والوصول، التواريخ، وعدد المسافرين عبر واتساب."],
+            ["هل يمكن تعديل أو إلغاء حجز تذكرة الطيران؟", "التعديل أو الإلغاء يتم حسب شروط التذكرة وشركة الطيران. نراجع الخيارات والرسوم معك قبل تنفيذ أي تغيير."],
+            ["هل يساعد المكتب في تأمين السفر؟", "عند حجز الرحلة يمكننا مساعدتك في ترتيب تأمين سفر يناسب وجهتك. أرسل تفاصيل السفر عبر واتساب لنؤكد لك الإمكانية قبل أي التزام."],
+          ],
+        },
       ],
       "contact.kicker": "تواصل معنا", "contact.title": "عندك معاملة؟ نحن جاهزون",
       "contact.sub": "راسلنا على واتساب لأي استفسار أو خدمة غير مذكورة في القائمة.",
       "contact.wa": "راسلنا على واتساب", "contact.browse": "تصفّح الخدمات",
-      "contact.address": "لبنان — عنوان المكتب", "contact.hours": "الإثنين – السبت، 9:00 – 18:00",
-      "footer.about": "خدمات السفر، الترجمة، المعاملات الرسمية والخدمات الطلابية — نحوّل أحلامك إلى خطة، والخطة إلى إنجاز.",
+      "contact.address": "شارع 42، المصيطبة، بيروت", "contact.hours": "الإثنين – السبت، 9:00 – 17:00",
+      "contact.mapTitle": "موقع إسكندراني على خرائط غوغل",
+      "footer.about": "خدمات السفر، الترجمة، المعاملات الرسمية والخدمات الطلابية. نحوّل أحلامك إلى خطة، والخطة إلى إنجاز.",
       "footer.services": "الأقسام", "footer.links": "روابط", "footer.rights": "جميع الحقوق محفوظة.",
       "modal.docs": "المستندات المطلوبة عادةً", "modal.details": "تفاصيل الطلب", "modal.notes": "ملاحظات إضافية",
       "modal.notesPh": "أي معلومة تساعدنا في معاملتك…", "modal.add": "أضف إلى طلباتي", "modal.orderNow": "اطلب الآن", "modal.update": "حفظ التعديلات",
@@ -71,7 +108,7 @@
       "nav.services": "Services", "nav.how": "How it works", "nav.why": "Why us", "nav.faq": "FAQ", "nav.contact": "Contact", "nav.myRequests": "My requests",
       "hero.dream": "Dream", "hero.plan": "Plan", "hero.achieve": "Achieve",
       "hero.title": "Your paperwork, studies & travel<br><span>all in one place</span>",
-      "hero.lead": "From civil extracts and passports to company registration, electricity services, translation and student enrolment — pick a service, add your details and finalize directly with us on WhatsApp.",
+      "hero.lead": "From civil extracts and passports to company registration, electricity services, translation and student enrolment. Pick a service, add your details and finalize directly with us on WhatsApp.",
       "hero.searchPh": "Search a service… e.g. passport, clearance", "hero.searchBtn": "Search",
       "hero.statServices": "services available", "hero.statCats": "main categories", "hero.statWa": "direct follow-up on WhatsApp",
       "hero.fc1": "Followed through to completion", "hero.fc2": "Your documents kept confidential",
@@ -87,24 +124,61 @@
       "how.s3t": "Send on WhatsApp", "how.s3d": "Your request reaches us neatly on WhatsApp and we reply right away.",
       "how.s4t": "Receive it done", "how.s4d": "We follow every step until your paperwork is complete.",
       "why.kicker": "Why Iskandarani", "why.title": "We save you time and trips between offices",
-      "why.sub": "Long experience with official procedures, translation, student services and travel — with personal follow-up from the first message to delivery.",
+      "why.sub": "Long experience with official procedures, translation, student services and travel, with personal follow-up from the first message to delivery.",
       "why.cta": "Start your request",
       "why.f1t": "Personal follow-up", "why.f1d": "One person handles your file and keeps you updated.",
       "why.f2t": "Confidential & secure", "why.f2d": "Your personal documents are handled with the utmost care.",
       "why.f3t": "Fast turnaround", "why.f3d": "Precise knowledge of procedures saves time and effort.",
       "why.f4t": "In Lebanon & abroad", "why.f4d": "We serve residents and expats and process their files remotely.",
-      "faq.kicker": "FAQ", "faq.title": "Quick answers",
-      "faq": [
-        ["Do I need to come in person?", "For most procedures, no. Send the required documents and an authorization when needed, and we take care of the rest."],
-        ["How do I know the cost?", "After you send your request on WhatsApp we review it and share the cost and expected timeline before starting."],
-        ["Do you serve expats?", "Yes. Many procedures can be completed for people living abroad through a power of attorney or authorization."],
-        ["Can I request several services at once?", "Of course. Add them all to “My requests” and send them in one organized message."],
+      "faq.kicker": "FAQ", "faq.title": "Frequently asked questions",
+      "faqGroups": [
+        {
+          title: "Services and procedures",
+          items: [
+            ["What services does the office provide?", "Civil registry and personal status, translation and attestation, real estate and finance, company registration and labor permits, vehicles and official appointments, electricity services, student services, and travel: flights, visas and hotels. Each service is listed with the documents usually required."],
+            ["Can procedures be completed online?", "Yes, for most procedures. Choose the service on the site, fill in the details, and send the request on WhatsApp with the documents or an authorization when needed, without coming in. If an authority requires an appointment, we book it and follow it for you."],
+            ["How long does a procedure take?", "It depends on the procedure and the authority handling it. After we receive your request on WhatsApp, we send you the expected time before we start."],
+            ["Does the time differ by type of procedure?", "Yes. A civil extract or a passport does not take as long as a company registration, an inheritance file or a visa. You get an estimate for your own request before we start."],
+            ["Can more than one procedure be followed at the same time?", "Yes. Add every service to “My requests” and send them in one message. We follow each procedure separately, at the same time."],
+            ["Can documents be sent on WhatsApp?", "Yes. After you submit the request, send clear photos or a scan of the required documents on WhatsApp."],
+          ],
+        },
+        {
+          title: "Prices and payment",
+          items: [
+            ["Are prices fixed, or do they change by service?", "The cost depends on the service and what the file needs. We review your request and send the price before starting, and we do not start until you agree."],
+            ["Are there fees besides the service cost?", "If the procedure needs official fees, such as stamps or ministry or municipal charges, we list them separately from the office fee before you approve."],
+            ["What payment methods are available?", "We agree on the payment method with you on WhatsApp when the cost is confirmed, and before any work starts."],
+            ["Is payment required in advance or after the procedure is done?", "We confirm that with you when the request is accepted, depending on the procedure and the official fees. No work starts before the cost and the payment timing are agreed."],
+          ],
+        },
+        {
+          title: "Documents and follow-up",
+          items: [
+            ["How do I know which papers each procedure needs?", "Open the service on the site and you will see the documents usually required. If something extra is needed, we tell you on WhatsApp before going further."],
+            ["What happens if the documents are incomplete?", "We do not file an incomplete procedure. We tell you what is missing, complete the file with you, then continue."],
+            ["How can I follow the status of my procedure?", "The person handling your file messages you on WhatsApp at each stage, from receiving the request until it is ready."],
+            ["Will I be told when the procedure is finished?", "Yes. We contact you as soon as it is ready and arrange office pickup or delivery."],
+            ["Can I receive the documents by delivery?", "Yes. When you send the request, choose “Delivery” or “Office pickup”, and we confirm the details with you on WhatsApp."],
+          ],
+        },
+        {
+          title: "Travel and visas",
+          items: [
+            ["Does the office help with visa applications?", "Yes. We prepare the visa file, book the embassy or consulate appointment, and follow the application until there is a result."],
+            ["Does the office guarantee the visa?", "No. The embassy or consulate decides, and no office can guarantee approval. We prepare a complete file and follow the appointment."],
+            ["Can flight tickets be booked through the office?", "Yes. Flight booking is one of our travel services. Send the departure and arrival cities, the dates, and the number of travelers on WhatsApp."],
+            ["Can a flight booking be changed or cancelled?", "Changes and cancellations follow the ticket rules and the airline. We check the options and any fees with you before making a change."],
+            ["Does the office help with travel insurance?", "When you book a trip we can help arrange travel insurance that fits your destination. Send the trip details on WhatsApp and we will confirm what is possible before you commit."],
+          ],
+        },
       ],
       "contact.kicker": "Contact us", "contact.title": "Have a procedure? We're ready",
       "contact.sub": "Message us on WhatsApp for any question or a service not listed here.",
       "contact.wa": "Chat on WhatsApp", "contact.browse": "Browse services",
-      "contact.address": "Lebanon — office address", "contact.hours": "Mon – Sat, 9:00 – 18:00",
-      "footer.about": "Travel, translation, official processing and student services — turning your dreams into a plan, and the plan into achievement.",
+      "contact.address": "Street 42, Mousaitbeh, Beirut", "contact.hours": "Mon – Sat, 9:00 – 17:00",
+      "contact.mapTitle": "Iskandarani on Google Maps",
+      "footer.about": "Travel, translation, official processing and student services. Turning your dreams into a plan, and the plan into achievement.",
       "footer.services": "Categories", "footer.links": "Links", "footer.rights": "All rights reserved.",
       "modal.docs": "Documents usually required", "modal.details": "Request details", "modal.notes": "Additional notes",
       "modal.notesPh": "Anything that helps us with your request…", "modal.add": "Add to my requests", "modal.orderNow": "Request now", "modal.update": "Save changes",
@@ -166,6 +240,10 @@
     const general = waLink(t("wa.general"));
     $("#contactWa").href = general;
     $("#waFloat").href = general;
+    const mapUrl = `https://www.google.com/maps?q=33.886451721191406,35.48838806152344&z=17&hl=${lang}`;
+    $("#contactMap").href = mapUrl;
+    $("#contactMapFrame").src = `${mapUrl}&output=embed`;
+    $("#contactMapFrame").title = t("contact.mapTitle");
     renderAll();
     store.set("isk.lang", lang);
   }
@@ -234,7 +312,37 @@
   }
 
   function renderFaq() {
-    $("#faqList").innerHTML = UI[lang].faq.map(([q, a], i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(q)}${icon("chev")}</summary><p>${esc(a)}</p></details>`).join("");
+    const groups = UI[lang].faqGroups;
+    let n = 0;
+    $("#faqList").innerHTML = groups.map((g, gi) => `<section class="faq-group" style="--d:${gi * 80}ms">
+      <h3>${esc(g.title)}</h3>
+      <div class="faq">${g.items.map(([q, a], i) => {
+        n += 1;
+        return `<details style="--d:${i * 50}ms">
+        <summary><span class="faq-n">${String(n).padStart(2, "0")}</span><span class="faq-q">${esc(q)}</span>${icon("chev")}</summary>
+        <div class="faq-a"><p>${esc(a)}</p></div>
+      </details>`;
+      }).join("")}</div>
+    </section>`).join("");
+    const entity = groups.flatMap((g) => g.items.map(([q, a]) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })));
+    let ld = document.getElementById("faqJsonLd");
+    if (!ld) {
+      ld = document.createElement("script");
+      ld.id = "faqJsonLd";
+      ld.type = "application/ld+json";
+      document.head.appendChild(ld);
+    }
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      inLanguage: lang,
+      mainEntity: entity,
+    });
+    observe();
   }
 
   function renderBadge() {
@@ -390,7 +498,7 @@
       if (b.notes) lines.push(`   • ${t("modal.notes")}: ${b.notes}`);
     });
     const c = customer();
-    lines.push("", `— ${t("wa.customer")} —`);
+    lines.push("", t("wa.customer"));
     lines.push(`${t("wa.name")}: ${c.name}`);
     lines.push(`${t("wa.phone")}: ${c.phone}`);
     if (c.email) lines.push(`${t("wa.email")}: ${c.email}`);
@@ -565,11 +673,47 @@
 
   // reveal on scroll
   const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.12 }) : null;
-  const observe = () => $$(".section-head, .steps li, .why-card, .contact-card").forEach((el) => { el.classList.add("reveal"); io ? io.observe(el) : el.classList.add("in"); });
+  const observe = () => $$(".section-head, .steps li, .why-card, .contact-card, .faq-group, .faq details").forEach((el) => { el.classList.add("reveal"); io ? io.observe(el) : el.classList.add("in"); });
+
+  async function applyDocOverrides() {
+    let remote = null;
+    try {
+      const res = await fetch("js/requirements.json", { cache: "no-store" });
+      if (res.ok) remote = await res.json();
+    } catch { /* static open still uses the built-in list */ }
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem("isk.docs") || "null"); } catch { local = null; }
+    const chosen = (local && local.savedAt || 0) > (remote && remote.savedAt || 0) ? local : remote;
+    const docs = chosen && chosen.docs;
+    if (!docs) return;
+    SERVICES.forEach((s) => {
+      if (!Array.isArray(docs[s.id])) return;
+      s.docs = docs[s.id]
+        .filter((d) => d && String(d.ar || d.en || "").trim())
+        .map((d) => ({ ar: String(d.ar || d.en).trim(), en: String(d.en || d.ar).trim() }));
+    });
+  }
+
+  async function applyHours() {
+    let remote = null;
+    try {
+      const res = await fetch("js/settings.json", { cache: "no-store" });
+      if (res.ok) remote = await res.json();
+    } catch { /* built-in hours stay */ }
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem("isk.settings") || "null"); } catch { local = null; }
+    const chosen = (local && local.savedAt || 0) > (remote && remote.savedAt || 0) ? local : remote;
+    if (!chosen || !chosen.hours) return;
+    const hours = window.ISK_normalizeHours(chosen.hours);
+    UI.ar["contact.hours"] = window.ISK_formatHours(hours, "ar");
+    UI.en["contact.hours"] = window.ISK_formatHours(hours, "en");
+  }
 
   /* ---------------- Init ---------------- */
-  loadCustomer();
-  applyLang();
-  observe();
-  onScroll();
+  Promise.all([applyDocOverrides(), applyHours()]).then(() => {
+    loadCustomer();
+    applyLang();
+    observe();
+    onScroll();
+  });
 })();

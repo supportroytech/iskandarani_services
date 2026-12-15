@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>إدارة المتطلبات | Iskandarani</title>
+  <link rel="icon" href="assets/logo-square.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
+  <link rel="stylesheet" href="css/admin.css?v=7" />
+</head>
+<body>
+  <header class="admin-bar">
+    <a href="index.html" class="admin-brand"><img src="assets/logo-wide.jpg" alt="Iskandarani" /></a>
+    <div class="admin-bar-actions">
+      <a href="index.html">عرض الموقع</a>
+      <button type="button" id="logoutBtn" hidden>خروج</button>
+    </div>
+  </header>
+
+  <main class="admin-main" id="gate">
+    <form class="admin-card" id="loginForm">
+      <p class="kicker">إدارة المتطلبات</p>
+      <h1>مستندات كل معاملة</h1>
+      <p class="lead">عدّل الأوراق المطلوبة. التعديل يظهر للزوّار على الموقع بعد الحفظ.</p>
+      <label class="field">
+        <span>كلمة السر</span>
+        <input id="password" type="password" autocomplete="current-password" required />
+      </label>
+      <p class="admin-error" id="loginError" hidden>كلمة السر غير صحيحة.</p>
+      <button class="btn btn-gold" type="submit">دخول</button>
+    </form>
+  </main>
+
+  <main class="admin-main admin-app" id="app" hidden>
+    <aside class="admin-side">
+      <button type="button" class="admin-svc settings-btn" id="settingsBtn">الإعدادات</button>
+      <label class="admin-search">
+        <input id="filter" type="search" placeholder="ابحث عن معاملة…" />
+      </label>
+      <div id="serviceList"></div>
+    </aside>
+    <section class="admin-editor" id="editor">
+      <p class="admin-empty">اختر معاملة من القائمة.</p>
+    </section>
+  </main>
+
+  <div class="admin-toast" id="toast" role="status"></div>
+
+  <script src="js/data.js?v=7"></script>
+  <script src="js/admin.js?v=7"></script>
+</body>
+</html>

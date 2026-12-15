@@ -4,8 +4,61 @@
    ========================================================= */
 
 // WhatsApp number that receives requests (international format, digits only).
-// TODO: replace with the client's real business number before going live.
-window.ISK_WHATSAPP = "96170000000";
+// First business line: +961 76 767 613
+window.ISK_WHATSAPP = "96176767613";
+
+// Opening hours. days: 0 Sunday … 6 Saturday. Times are 24-hour HH:MM.
+window.ISK_HOURS_DEFAULT = { days: [1, 2, 3, 4, 5, 6], open: "09:00", close: "17:00" };
+window.ISK_DAY_NAMES = {
+  ar: ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+};
+
+window.ISK_normalizeHours = function (hours) {
+  const base = window.ISK_HOURS_DEFAULT;
+  const src = hours && typeof hours === "object" ? hours : {};
+  const days = [];
+  (Array.isArray(src.days) ? src.days : base.days).forEach((d) => {
+    const n = Number(d);
+    if (Number.isInteger(n) && n >= 0 && n <= 6 && !days.includes(n)) days.push(n);
+  });
+  days.sort((a, b) => a - b);
+  const clock = (value, fallback) => {
+    const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(value || "").trim());
+    if (!match) return fallback;
+    const hh = Number(match[1]);
+    const mm = Number(match[2]);
+    if (hh > 23 || mm > 59) return fallback;
+    return `${String(hh).padStart(2, "0")}:${match[2]}`;
+  };
+  return {
+    days: days.length ? days : base.days.slice(),
+    open: clock(src.open, base.open),
+    close: clock(src.close, base.close),
+  };
+};
+
+window.ISK_formatHours = function (hours, lang) {
+  const h = window.ISK_normalizeHours(hours);
+  const names = window.ISK_DAY_NAMES[lang];
+  let days;
+  if (h.days.length === 7) {
+    days = lang === "ar" ? "كل يوم" : "Every day";
+  } else {
+    const groups = [];
+    let start = h.days[0];
+    let prev = h.days[0];
+    for (let i = 1; i <= h.days.length; i++) {
+      const day = h.days[i];
+      if (day === prev + 1) { prev = day; continue; }
+      groups.push(start === prev ? names[start] : `${names[start]} – ${names[prev]}`);
+      start = prev = day;
+    }
+    days = groups.join(lang === "ar" ? "، " : ", ");
+  }
+  const span = `${Number(h.open.slice(0, 2))}:${h.open.slice(3)} – ${Number(h.close.slice(0, 2))}:${h.close.slice(3)}`;
+  return lang === "ar" ? `${days}، ${span}` : `${days}, ${span}`;
+};
 
 const L = (ar, en) => ({ ar, en });
 const opt = (...pairs) => pairs.map(([ar, en]) => L(ar, en));
@@ -27,7 +80,7 @@ window.ISK_CATEGORIES = [
   { id: "translation", icon: "languages", name: L("الترجمة والتصديق", "Translation & Attestation"), blurb: L("ترجمة رسمية وتصديق المعاملات لدى الجهات المختصة.", "Official translation and attestation with the competent authorities.") },
   { id: "property", icon: "building", name: L("العقارات والمالية", "Real Estate & Finance"), blurb: L("حصر إرث، نقل ملكية، فرز، تسجيل ورسوم.", "Inheritance, ownership transfer, subdivision, registration and fees.") },
   { id: "business", icon: "briefcase", name: L("الشركات ووزارة العمل", "Business & Labor"), blurb: L("تسجيل شركات وعلامات تجارية، إقامات وإجازات عمل.", "Company & trademark registration, residency and work permits.") },
-  { id: "general", icon: "car", name: L("السيارات والمواعيد", "Vehicles & Appointments"), blurb: L("تسجيل السيارات وحجز المواعيد على المنصات الرسمية.", "Vehicle registration and booking official platform appointments.") },
+  { id: "general", icon: "car", name: L("السيارات والمواعيد", "Vehicles & Appointments"), blurb: L("تسجيل السيارات، تجديد دفتر السوق وحجز المواعيد الرسمية.", "Vehicle registration, driving-licence renewal and official appointments.") },
   { id: "electricity", icon: "zap", name: L("خدمات شركة الكهرباء", "Electricity Company Services"), blurb: L("طلب وإلغاء ساعة، كشوفات، براءة ذمة ودفع متأخرات.", "Meter requests, statements, clearance and arrears payment.") },
   { id: "students", icon: "cap", name: L("الخدمات الطلابية", "Student Services"), blurb: L("تسجيل طلاب، تصديق شهادات، ترجمة وطباعة أبحاث.", "Student registration, certificate attestation, research printing.") },
   { id: "travel", icon: "plane", name: L("السفر والسياحة", "Travel & Tourism"), blurb: L("تذاكر طيران، تأشيرات وحجوزات فنادق.", "Flight tickets, visas and hotel bookings.") },
@@ -40,7 +93,18 @@ window.ISK_SERVICES = [
     id: "civil-records", cat: "civil", popular: true,
     name: L("وثائق زواج، طلاق، ولادة ووفاة", "Marriage, divorce, birth & death records"),
     desc: L("نستخرج لك الوثائق الرسمية من دائرة النفوس ونتابع تسجيلها حتى استلامها جاهزة.", "We obtain and register official records at the Civil Registry and follow up until they are ready."),
-    docs: [L("صورة عن هوية صاحب العلاقة", "Copy of the ID of the person concerned"), L("رقم السجل ومحلّه", "Registry number and place"), L("المستند الأصلي (عقد، شهادة ولادة...) عند التسجيل", "Original document (contract, birth certificate…) for registration")],
+    docs: [
+      L("صورة عن هوية صاحب العلاقة", "Copy of the ID of the person concerned"),
+      L("رقم السجل ومحلّه", "Registry number and place"),
+      L("المستند الأصلي (عقد، شهادة ولادة...) عند التسجيل", "Original document (contract, birth certificate…) when registering"),
+      L("ورقة المستشفى (الطبيب) الأصلية", "Original hospital or doctor’s certificate"),
+      L("إذا كان الأب والأم سوريين: صورة عن إقامة الأب والأم، وصورة عن دفتر العائلة كاملاً", "If both parents are Syrian: copies of both residence permits and the full family booklet"),
+      L("إذا كان أحد الزوجين لبنانياً والآخر سورياً: موافقة زواج من الأمن العام، وإخراج قيد إفرادي للزوجة مصدّق حسب الأصول، وتأشيرة الدخول", "If one spouse is Lebanese and the other Syrian: General Security marriage approval, a duly certified individual extract for the wife, and the entry visa"),
+      L("لزواج أجانب: موافقة الأمن العام، وتأشيرة الدخول، وجوازات السفر", "For a marriage between foreigners: General Security approval, entry visa and passports"),
+      L("في حال الوفاة: الهوية الأصلية للمتوفى", "In case of death: the deceased’s original ID"),
+      L("في حال وفاة أجنبي متأهل: إخراج قيد يبيّن زواج الطرفين، وجواز سفر المتوفى، وآخر دخول إلى لبنان", "If a married foreigner has died: an extract showing the marriage, the deceased’s passport, and the last entry to Lebanon"),
+      L("إذا كان المتوفى سورياً: إخراج قيد عائلي مصدّق من وزارة الخارجية السورية واللبنانية", "If the deceased is Syrian: a family extract certified by the Syrian and Lebanese foreign ministries"),
+    ],
     fields: [
       { id: "docType", type: "select", label: L("نوع الوثيقة", "Record type"), required: true, options: opt(["وثيقة زواج", "Marriage"], ["وثيقة طلاق", "Divorce"], ["وثيقة ولادة", "Birth"], ["وثيقة وفاة", "Death"]) },
       { id: "action", type: "select", label: L("نوع الطلب", "Request"), options: opt(["استخراج وثيقة", "Extract a record"], ["تسجيل واقعة", "Register an event"]) },
@@ -51,7 +115,7 @@ window.ISK_SERVICES = [
     id: "ikhraj-qaid", cat: "civil", popular: true,
     name: L("إخراج قيد (عائلي / إفرادي)", "Civil extract (family / individual)"),
     desc: L("إخراج قيد حديث عائلي أو إفرادي لاستخدامه في المعاملات الرسمية داخل لبنان وخارجه.", "A recent family or individual civil extract for official use in Lebanon and abroad."),
-    docs: [L("صورة عن الهوية", "Copy of ID"), L("رقم السجل ومحلّه", "Registry number and place")],
+    docs: [L("صورة عن الهوية", "Copy of ID"), L("عنوان السكن ورقم الهاتف", "Home address and phone number"), L("صورتان شمسيتان", "Two passport photos")],
     fields: [
       { id: "qaidType", type: "select", label: L("نوع الإخراج", "Extract type"), required: true, options: opt(["إخراج قيد إفرادي", "Individual extract"], ["إخراج قيد عائلي", "Family extract"]) },
       F.fullNameOwner, F.registry, F.copies,
@@ -61,7 +125,13 @@ window.ISK_SERVICES = [
     id: "passport", cat: "civil", popular: true,
     name: L("طلب جواز سفر", "Passport application"),
     desc: L("نجهّز ملف جواز السفر كاملاً ونحجز الموعد ونتابع الطلب حتى الاستلام.", "We prepare the full passport file, book the appointment and follow up until delivery."),
-    docs: [L("إخراج قيد إفرادي حديث", "Recent individual civil extract"), L("صورتان شمسيتان حديثتان", "Two recent passport photos"), L("بطاقة الهوية", "National ID card"), L("جواز السفر القديم (إن وُجد)", "Old passport (if any)")],
+    docs: [
+      L("إخراج قيد إفرادي وعائلي", "Individual and family civil extracts"),
+      L("صورتان للإخراج الإفرادي وصورتان لجواز السفر", "Two photos for the individual extract and two for the passport"),
+      L("بطاقة الهوية", "National ID card"),
+      L("جواز السفر القديم (إن وُجد)", "Old passport (if any)"),
+      L("رقم الهاتف وعنوان السكن", "Phone number and home address"),
+    ],
     fields: [
       { id: "validity", type: "select", label: L("مدة الصلاحية", "Validity"), required: true, options: opt(["سنة واحدة", "1 year"], ["5 سنوات", "5 years"], ["10 سنوات", "10 years"]) },
       { id: "applicant", type: "select", label: L("مقدّم الطلب", "Applicant"), options: opt(["راشد", "Adult"], ["قاصر", "Minor"]) },
@@ -79,21 +149,28 @@ window.ISK_SERVICES = [
     id: "good-conduct", cat: "civil",
     name: L("شهادة حسن سلوك", "Good conduct certificate"),
     desc: L("نستحصل على شهادة حسن السلوك ونجهّزها للتصديق عند الحاجة.", "We obtain your good conduct certificate and prepare it for attestation when needed."),
-    docs: [L("صورة عن الهوية أو جواز السفر", "Copy of ID or passport"), L("صورة شمسية", "Passport photo")],
+    docs: [L("صورة عن الهوية أو جواز السفر", "Copy of ID or passport"), L("صورة شمسية", "Passport photo"), L("رقم الهاتف وعنوان السكن", "Phone number and home address")],
     fields: [F.fullNameOwner, F.purpose],
   },
   {
     id: "id-card", cat: "civil",
     name: L("طلب بطاقة هوية", "National ID card"),
     desc: L("تقديم طلب بطاقة هوية جديدة أو بدل ضائع أو تعديل بيانات.", "Apply for a new ID card, a lost replacement or a data correction."),
-    docs: [L("إخراج قيد إفرادي حديث", "Recent individual civil extract"), L("صورتان شمسيتان", "Two passport photos"), L("إفادة سكن", "Residence certificate")],
+    docs: [
+      L("إخراج قيد عائلي حديث", "Recent family civil extract"),
+      L("صورتان شمسيتان", "Two passport photos"),
+      L("إفادة سكن", "Residence certificate"),
+      L("فئة الدم", "Blood type"),
+      L("الهوية القديمة (إن وُجدت)", "Old ID card, if any"),
+      L("محضر بدل ضائع إذا كانت الهوية ضائعة", "Lost-card report, if the ID is lost"),
+    ],
     fields: [{ id: "reqType", type: "select", label: L("نوع الطلب", "Request type"), required: true, options: opt(["بطاقة جديدة", "New card"], ["بدل ضائع", "Lost replacement"], ["تعديل بيانات", "Data correction"]) }, F.fullNameOwner],
   },
   {
     id: "criminal-record", cat: "civil",
     name: L("تفويض سجل عدلي", "Criminal record (by authorization)"),
-    desc: L("نستلم السجل العدلي نيابةً عنك بموجب تفويض، دون الحاجة لحضورك.", "We collect your criminal record on your behalf with an authorization — no need to attend."),
-    docs: [L("صورة عن الهوية", "Copy of ID"), L("تفويض موقّع", "Signed authorization")],
+    desc: L("نستلم السجل العدلي نيابةً عنك بموجب تفويض، دون الحاجة لحضورك.", "We collect your criminal record on your behalf with an authorization, no need to attend."),
+    docs: [L("صورة عن الهوية", "Copy of ID"), L("تفويض موقّع", "Signed authorization"), L("رقم الهاتف وعنوان السكن", "Phone number and home address")],
     fields: [F.fullNameOwner, F.purpose],
   },
   {
@@ -107,14 +184,19 @@ window.ISK_SERVICES = [
     id: "child-travel", cat: "civil",
     name: L("إذن بالسفر للابن", "Travel permission for a minor"),
     desc: L("تحضير إذن السفر الرسمي للقاصر ومتابعته لدى المراجع المختصة.", "Prepare and process the official travel permission for a minor."),
-    docs: [L("إخراج قيد عائلي", "Family civil extract"), L("هوية الوالد/الوالدة", "Parent's ID"), L("جواز سفر القاصر", "Minor's passport")],
+    docs: [
+      L("إخراج قيد عائلي", "Family civil extract"),
+      L("هوية الوالد والوالدة", "Both parents' IDs"),
+      L("رقم الهاتف وعنوان السكن", "Phone number and home address"),
+      L("هوية أو جواز سفر القاصر", "Minor's ID or passport"),
+    ],
     fields: [{ id: "child", type: "text", label: L("اسم القاصر", "Minor's name"), required: true }, { id: "destination", type: "text", label: L("بلد السفر", "Destination country") }],
   },
   {
     id: "sect-change", cat: "civil",
     name: L("إبدال مذهب (دار الفتوى)", "Sect change (Dar Al-Fatwa)"),
     desc: L("متابعة معاملة إبدال المذهب لدى دار الفتوى وتسجيلها في دائرة النفوس.", "Process a sect change at Dar Al-Fatwa and register it at the Civil Registry."),
-    docs: [L("إخراج قيد إفرادي", "Individual civil extract"), L("صورة عن الهوية", "Copy of ID")],
+    docs: [L("إخراج قيد عائلي وإفرادي", "Family and individual civil extracts"), L("صورة عن الهوية", "Copy of ID")],
     fields: [F.fullNameOwner, F.registry],
   },
 
@@ -221,6 +303,19 @@ window.ISK_SERVICES = [
     desc: L("تسجيل السيارات ونقل ملكيتها ومتابعة المعاملات لدى هيئة إدارة السير.", "Register vehicles, transfer ownership and follow up at the traffic authority."),
     docs: [L("دفتر السيارة", "Vehicle logbook"), L("هوية المالك", "Owner's ID"), L("عقد البيع (عند النقل)", "Sale contract (for transfer)")],
     fields: [{ id: "reqType", type: "select", label: L("نوع المعاملة", "Transaction"), required: true, options: opt(["تسجيل جديد", "New registration"], ["نقل ملكية", "Ownership transfer"], ["معاملة أخرى", "Other"]) }, { id: "plate", type: "text", label: L("رقم اللوحة (إن وُجد)", "Plate number (if any)") }],
+  },
+  {
+    id: "license-renewal", cat: "general",
+    name: L("تجديد دفتر السوق", "Driving licence renewal"),
+    desc: L("نجدّد دفتر السوق ونجهّز الأوراق لدى هيئة إدارة السير حتى الاستلام.", "We renew the driving licence and prepare the papers at the traffic authority until it is ready."),
+    docs: [
+      L("الدفتر الأصلي", "Original licence booklet"),
+      L("سجل عدلي", "Criminal record"),
+      L("ورقة الطبيب", "Medical certificate"),
+      L("صورة عن الهوية", "Copy of ID"),
+      L("صورتان شمسيتان", "Two passport photos"),
+    ],
+    fields: [F.fullNameOwner],
   },
   {
     id: "platform-booking", cat: "general",
