@@ -1,20 +1,89 @@
 #!/usr/bin/env python3
-"""Serve the site and save requirement edits from the admin page."""
+"""Serve the site and save requirement edits from the admin page.
+
+The admin password is the ADMIN_PASSWORD environment variable (plain text).
+The same name is the Cloudflare Pages secret. If it is unset, login fails closed.
+"""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import hashlib
+import hmac
 import json
+import os
+import time
 
 ROOT = Path(__file__).resolve().parent
-KEY_FILE = ROOT / "admin.key"
 REQ_FILE = ROOT / "js" / "requirements.json"
 SET_FILE = ROOT / "js" / "settings.json"
 MAX_BYTES = 800_000
+COOKIE = "isk_admin"
+MAX_AGE = 60 * 60 * 12
 
 
-def admin_key():
-    if not KEY_FILE.exists():
+def admin_password():
+    value = os.environ.get("ADMIN_PASSWORD", "")
+    return value if isinstance(value, str) and value else ""
+
+
+def password_matches(provided, expected):
+    if not expected:
+        return False
+    if not isinstance(provided, str):
+        provided = ""
+    a = hashlib.sha256(provided.encode()).hexdigest()
+    b = hashlib.sha256(expected.encode()).hexdigest()
+    return hmac.compare_digest(a, b)
+
+
+def issue_token(secret, now=None):
+    exp = int((now if now is not None else time.time())) + MAX_AGE
+    msg = f"v1.{exp}".encode()
+    mac = hmac.new(secret.encode(), msg, hashlib.sha256).hexdigest()
+    return f"v1.{exp}.{mac}"
+
+
+def verify_token(token, secret, now=None):
+    if not secret or not isinstance(token, str):
+        return False
+    parts = token.split(".")
+    if len(parts) != 3 or parts[0] != "v1":
+        return False
+    if not parts[1].isdigit() or len(parts[2]) != 64:
+        return False
+    try:
+        exp = int(parts[1])
+    except ValueError:
+        return False
+    current = int(now if now is not None else time.time())
+    if exp < current or exp > current + MAX_AGE + 60:
+        return False
+    mac = hmac.new(secret.encode(), f"v1.{exp}".encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(mac, parts[2])
+
+
+def read_cookie(header, name=COOKIE):
+    if not header:
         return ""
-    return KEY_FILE.read_text(encoding="utf-8").strip()
+    for part in header.split(";"):
+        if "=" not in part:
+            continue
+        key, value = part.split("=", 1)
+        if key.strip() == name:
+            return value.strip()
+    return ""
+
+
+def session_cookie(token, secure, max_age=MAX_AGE):
+    bits = [
+        f"{COOKIE}={token}",
+        "HttpOnly",
+        "Path=/",
+        "SameSite=Strict",
+        f"Max-Age={max_age}",
+    ]
+    if secure:
+        bits.append("Secure")
+    return "; ".join(bits)
 
 
 def sanitize(data):
@@ -37,7 +106,7 @@ def sanitize(data):
                 rows.append({"ar": ar or en, "en": en or ar})
         clean_docs[sid] = rows
     saved = data.get("savedAt")
-    if not isinstance(saved, (int, float)):
+    if isinstance(saved, bool) or not isinstance(saved, (int, float)):
         saved = 0
     return {"savedAt": int(saved), "docs": clean_docs}
 
@@ -85,41 +154,92 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         path = self.path.split("?", 1)[0]
-        if path.endswith((".js", ".json", ".css", ".html")):
+        if path.endswith((".js", ".json", ".css", ".html")) or path.rstrip("/") == "/admin":
             self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
+    def _secure(self):
+        proto = (self.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip().lower()
+        return proto == "https"
+
+    def _same_site(self):
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True
+        host = self.headers.get("Host")
+        return origin.split("://", 1)[-1] == host
+
+    def _authed(self):
+        secret = admin_password()
+        if not secret:
+            return False
+        return verify_token(read_cookie(self.headers.get("Cookie")), secret)
+
+    def _send(self, status, body=None, cookie=None):
+        data = b"" if body is None else body
+        self.send_response(status)
+        if body is not None:
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if cookie:
+            self.send_header("Set-Cookie", cookie)
+        self.end_headers()
+        if data:
+            self.wfile.write(data)
+
     def do_GET(self):
-        path = self.path.split("?", 1)[0].rstrip("/")
-        if path.endswith("admin.key"):
+        base, _, query = self.path.partition("?")
+        name = base.rstrip("/").rsplit("/", 1)[-1]
+        if name == "admin.key" or name == ".dev.vars" or name == ".env" or name.startswith(".env."):
             self.send_error(404)
+            return
+        if base.rstrip("/") == "/admin":
+            self.path = "/admin.html" + (f"?{query}" if query else "")
+        if base.rstrip("/") == "/api/auth":
+            self._send(204 if self._authed() else 401)
             return
         super().do_GET()
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path not in ("/api/auth", "/api/requirements", "/api/settings"):
+        if path not in ("/api/auth", "/api/logout", "/api/requirements", "/api/settings"):
             self.send_error(404)
             return
-        if not admin_key() or self.headers.get("X-Admin-Key", "") != admin_key():
-            body = b'{"error":"unauthorized"}'
-            self.send_response(401)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+        if not self._same_site():
+            self._send(403, b'{"error":"forbidden"}')
             return
         length = int(self.headers.get("Content-Length", "0") or 0)
-        if length > MAX_BYTES:
+        limit = 4096 if path in ("/api/auth", "/api/logout") else MAX_BYTES
+        if length > limit:
             self.send_error(413)
             return
-        raw = self.rfile.read(length) if length else b"{}"
+        raw = self.rfile.read(length) if length else b""
+        if path == "/api/logout":
+            self._send(204, cookie=session_cookie("", self._secure(), 0))
+            return
+        secret = admin_password()
         if path == "/api/auth":
-            self.send_response(204)
-            self.end_headers()
+            if not secret:
+                self._send(401, b'{"error":"unauthorized"}')
+                return
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}")
+                password = payload.get("password") if isinstance(payload, dict) else None
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                self.send_error(400)
+                return
+            if not password_matches(password if isinstance(password, str) else "", secret):
+                self._send(401, b'{"error":"unauthorized"}')
+                return
+            self._send(204, cookie=session_cookie(issue_token(secret), self._secure()))
+            return
+        if not secret or not self._authed():
+            self._send(401, b'{"error":"unauthorized"}')
             return
         try:
-            payload = json.loads(raw.decode("utf-8"))
+            payload = json.loads(raw.decode("utf-8") or "{}")
             if path == "/api/settings":
                 clean = sanitize_settings(payload)
                 target = SET_FILE
@@ -130,8 +250,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(400)
             return
         target.write_text(json.dumps(clean, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        self.send_response(204)
-        self.end_headers()
+        self._send(204)
 
 
 if __name__ == "__main__":

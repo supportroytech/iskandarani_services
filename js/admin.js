@@ -9,7 +9,7 @@
 
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  let key = sessionStorage.getItem("isk.adminKey") || "";
+  sessionStorage.removeItem("isk.adminKey");
   let current = null;
   let view = "service";
   let filter = "";
@@ -64,11 +64,17 @@
     return { savedAt: Date.now(), docs };
   }
 
-  async function auth(password) {
+  async function login(password) {
     const res = await fetch("/api/auth", {
       method: "POST",
-      headers: { "X-Admin-Key": password },
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
     });
+    return res.status === 204;
+  }
+
+  async function sessionOk() {
+    const res = await fetch("/api/auth", { cache: "no-store" });
     return res.status === 204;
   }
 
@@ -183,11 +189,10 @@
     localStorage.setItem("isk.docs", JSON.stringify(body));
     const res = await fetch("/api/requirements", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Admin-Key": key },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
     if (res.status === 401) {
-      sessionStorage.removeItem("isk.adminKey");
       showGate();
       return;
     }
@@ -209,11 +214,10 @@
     localStorage.setItem("isk.settings", JSON.stringify(body));
     const res = await fetch("/api/settings", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Admin-Key": key },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
     if (res.status === 401) {
-      sessionStorage.removeItem("isk.adminKey");
       showGate();
       return;
     }
@@ -237,7 +241,6 @@
   }
 
   function showGate() {
-    key = "";
     $("#gate").hidden = false;
     $("#app").hidden = true;
     $("#logoutBtn").hidden = true;
@@ -251,15 +254,13 @@
     const password = $("#password").value;
     $("#loginError").hidden = true;
     let ok = false;
-    try { ok = await auth(password); } catch { ok = false; }
+    try { ok = await login(password); } catch { ok = false; }
     if (!ok) { $("#loginError").hidden = false; return; }
-    key = password;
-    sessionStorage.setItem("isk.adminKey", key);
     showApp();
   });
 
-  $("#logoutBtn").addEventListener("click", () => {
-    sessionStorage.removeItem("isk.adminKey");
+  $("#logoutBtn").addEventListener("click", async () => {
+    try { await fetch("/api/logout", { method: "POST" }); } catch { /* still lock the screen */ }
     showGate();
   });
 
@@ -299,10 +300,8 @@
   });
 
   ready.then(async () => {
-    if (!key) return;
     let ok = false;
-    try { ok = await auth(key); } catch { ok = false; }
+    try { ok = await sessionOk(); } catch { ok = false; }
     if (ok) showApp();
-    else sessionStorage.removeItem("isk.adminKey");
   });
 })();
