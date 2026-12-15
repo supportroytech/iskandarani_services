@@ -522,10 +522,28 @@ html[dir="rtl"] .drawer { transform: translateX(-100%); }
   .medallion { width: min(300px, 80%); }
   .fc-1 { inset-inline-start: 0; }
   .fc-2 { inset-inline-end: 0; }
-  .contact-card { grid-template-columns: 1fr; padding: 36px 26px; }
-  .contact-map { height: 280px; }
-  .footer-inner { grid-template-columns: 1fr 1fr; }
-  .footer-brand { grid-column: 1 / -1; }
+  .contact-card {
+    grid-template-columns: minmax(0, 1fr); padding: 28px 18px; gap: 22px; border-radius: 22px;
+  }
+  .contact-card > * { min-width: 0; max-width: 100%; }
+  .contact-actions { flex-direction: column; align-items: stretch; }
+  .contact-actions .btn { width: 100%; white-space: normal; text-align: center; }
+  .contact-list { padding: 16px; }
+  .contact-list li { min-width: 0; align-items: flex-start; }
+  .contact-list a, .contact-phones { min-width: 0; }
+  .contact-map { height: 240px; border-radius: 22px; }
+  .site-footer { padding-top: 40px; }
+  .footer-inner { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 8px; }
+  .footer-brand {
+    grid-column: auto; text-align: center; padding-bottom: 22px; margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+  }
+  .footer-logo { display: block; width: fit-content; margin-inline: auto; }
+  .footer-brand p { margin-inline: auto; }
+  .footer-inner > div:not(.footer-brand) { min-width: 0; padding-top: 20px; }
+  .site-footer h4 { margin-bottom: 10px; }
+  .footer-bottom { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+  .tagline { letter-spacing: .16em; }
   .toolbar { flex-direction: column; align-items: stretch; }
   .search-field { min-width: 0; }
 }
@@ -565,7 +583,10 @@ html[dir="rtl"] .drawer { transform: translateX(-100%); }
   .drawer-head, .drawer-body, .drawer-foot, .co-steps { padding-inline: 20px; }
   .co-steps em { display: none; }
   .co-steps .active em { display: inline; }
-  .footer-inner { grid-template-columns: 1fr; }
+  .contact-card { padding: 24px 16px; }
+  .contact-list { font-size: 14px; }
+  .footer-logo { padding: 8px 12px; }
+  .footer-logo img { height: 44px; }
   .wa-float { width: 52px; height: 52px; bottom: 16px; inset-inline-end: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
