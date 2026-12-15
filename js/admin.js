@@ -261,6 +261,11 @@
       err.hidden = false;
       return;
     }
+    if (status === 503) {
+      err.textContent = "الخادم لا يملك كلمة السر بعد. اضبط ADMIN_PASSWORD ثم أعد النشر.";
+      err.hidden = false;
+      return;
+    }
     if (status !== 204) {
       err.textContent = "كلمة السر غير صحيحة.";
       err.hidden = false;

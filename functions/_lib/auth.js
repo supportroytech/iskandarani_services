@@ -35,17 +35,43 @@ async function hmacHex(secret, message) {
   return bytesToHex(sig);
 }
 
+export function normalizeSecret(value) {
+  if (typeof value !== "string") return "";
+  let text = value.replace(/^\uFEFF/, "").replace(/\r/g, "").trim();
+  if (text.length >= 2) {
+    const quote = text[0];
+    if ((quote === '"' || quote === "'") && text[text.length - 1] === quote) {
+      text = text.slice(1, -1).trim();
+    }
+  }
+  return text;
+}
+
+// ADMIN_PASSWORD is the Pages secret. ADMIN_KEY is accepted so an older
+// dashboard name still works. Values may be the plain password, or a SHA-256
+// hex digest of that password.
 export function adminPassword(env) {
-  const value = env && env.ADMIN_PASSWORD;
-  return typeof value === "string" && value.length > 0 ? value : "";
+  for (const name of ["ADMIN_PASSWORD", "ADMIN_KEY"]) {
+    const value = normalizeSecret(env && env[name]);
+    if (value) return value;
+  }
+  return "";
 }
 
 export async function passwordMatches(provided, expected) {
-  if (!expected) return false;
-  const given = typeof provided === "string" ? provided : "";
-  const a = await sha256Hex(given);
-  const b = await sha256Hex(expected);
-  return timingSafeEqual(a, b);
+  const stored = normalizeSecret(expected);
+  const given = normalizeSecret(typeof provided === "string" ? provided : "");
+  if (!stored || !given) return false;
+  if (await hashesEqual(given, stored)) return true;
+  if (/^[a-f0-9]{64}$/i.test(stored)) {
+    const digest = await sha256Hex(given);
+    if (timingSafeEqual(digest.toLowerCase(), stored.toLowerCase())) return true;
+  }
+  return false;
+}
+
+async function hashesEqual(a, b) {
+  return timingSafeEqual(await sha256Hex(a), await sha256Hex(b));
 }
 
 export async function issueToken(secret, nowMs = Date.now()) {

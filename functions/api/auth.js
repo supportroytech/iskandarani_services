@@ -12,8 +12,7 @@ export async function onRequestPost(context) {
   const ip = clientKey(request);
   const wait = await retryAfter(env, ip);
   if (wait) return json({ error: "too many attempts" }, 429, { "retry-after": String(wait) });
-  // Missing secret and a wrong password look the same: nobody gets in.
-  if (!secret) return json({ error: "unauthorized" }, 401);
+  if (!secret) return json({ error: "unconfigured" }, 503);
   const parsed = await readJson(request, 4096);
   if (parsed.error) return empty(parsed.error);
   const password = parsed.value && parsed.value.password;

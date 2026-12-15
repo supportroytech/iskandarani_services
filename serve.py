@@ -23,19 +23,34 @@ FAIL_WINDOW = 15 * 60
 FAILS = {}
 
 
+def normalize_secret(value):
+    if not isinstance(value, str):
+        return ""
+    text = value.replace("\ufeff", "").replace("\r", "").strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in {'"', "'"}:
+        text = text[1:-1].strip()
+    return text
+
+
 def admin_password():
-    value = os.environ.get("ADMIN_PASSWORD", "")
-    return value if isinstance(value, str) and value else ""
+    for name in ("ADMIN_PASSWORD", "ADMIN_KEY"):
+        value = normalize_secret(os.environ.get(name, ""))
+        if value:
+            return value
+    return ""
 
 
 def password_matches(provided, expected):
-    if not expected:
+    stored = normalize_secret(expected)
+    given = normalize_secret(provided if isinstance(provided, str) else "")
+    if not stored or not given:
         return False
-    if not isinstance(provided, str):
-        provided = ""
-    a = hashlib.sha256(provided.encode()).hexdigest()
-    b = hashlib.sha256(expected.encode()).hexdigest()
-    return hmac.compare_digest(a, b)
+    if hmac.compare_digest(hashlib.sha256(given.encode()).digest(), hashlib.sha256(stored.encode()).digest()):
+        return True
+    if len(stored) == 64 and all(ch in "0123456789abcdefABCDEF" for ch in stored):
+        digest = hashlib.sha256(given.encode()).hexdigest()
+        return hmac.compare_digest(digest.lower(), stored.lower())
+    return False
 
 
 def issue_token(secret, now=None):
@@ -264,7 +279,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.wfile.write(body)
                 return
             if not secret:
-                self._send(401, b'{"error":"unauthorized"}')
+                self._send(503, b'{"error":"unconfigured"}')
                 return
             try:
                 payload = json.loads(raw.decode("utf-8") or "{}")
