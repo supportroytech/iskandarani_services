@@ -70,7 +70,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password }),
     });
-    return res.status === 204;
+    return res.status;
   }
 
   async function sessionOk() {
@@ -252,10 +252,20 @@
     e.preventDefault();
     await ready;
     const password = $("#password").value;
-    $("#loginError").hidden = true;
-    let ok = false;
-    try { ok = await login(password); } catch { ok = false; }
-    if (!ok) { $("#loginError").hidden = false; return; }
+    const err = $("#loginError");
+    err.hidden = true;
+    let status = 0;
+    try { status = await login(password); } catch { status = 0; }
+    if (status === 429) {
+      err.textContent = "محاولات كثيرة. انتظر ربع ساعة ثم أعد المحاولة.";
+      err.hidden = false;
+      return;
+    }
+    if (status !== 204) {
+      err.textContent = "كلمة السر غير صحيحة.";
+      err.hidden = false;
+      return;
+    }
     showApp();
   });
 

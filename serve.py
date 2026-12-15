@@ -18,6 +18,9 @@ SET_FILE = ROOT / "js" / "settings.json"
 MAX_BYTES = 800_000
 COOKIE = "isk_admin"
 MAX_AGE = 60 * 60 * 12
+MAX_FAILS = 8
+FAIL_WINDOW = 15 * 60
+FAILS = {}
 
 
 def admin_password():
@@ -71,6 +74,29 @@ def read_cookie(header, name=COOKIE):
         if key.strip() == name:
             return value.strip()
     return ""
+
+
+def retry_after(ip, now=None):
+    current = time.time() if now is None else now
+    bucket = FAILS.get(ip)
+    if not bucket or current >= bucket["until"]:
+        return 0
+    if bucket["fails"] >= MAX_FAILS:
+        return max(1, int(bucket["until"] - current + 0.999))
+    return 0
+
+
+def record_failure(ip, now=None):
+    current = time.time() if now is None else now
+    bucket = FAILS.get(ip)
+    if not bucket or current >= bucket["until"]:
+        bucket = {"fails": 0, "until": current + FAIL_WINDOW}
+    bucket["fails"] += 1
+    FAILS[ip] = bucket
+
+
+def clear_failures(ip):
+    FAILS.pop(ip, None)
 
 
 def session_cookie(token, secure, max_age=MAX_AGE):
@@ -154,8 +180,10 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         path = self.path.split("?", 1)[0]
-        if path.endswith((".js", ".json", ".css", ".html")) or path.rstrip("/") == "/admin":
+        if path.endswith((".js", ".json", ".css", ".html")) or path.rstrip("/") in ("/admin", "/admin.html"):
             self.send_header("Cache-Control", "no-store")
+        if path.rstrip("/") in ("/admin", "/admin.html"):
+            self.send_header("X-Robots-Tag", "noindex, nofollow")
         super().end_headers()
 
     def _secure(self):
@@ -183,6 +211,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Robots-Tag", "noindex, nofollow")
         if cookie:
             self.send_header("Set-Cookie", cookie)
         self.end_headers()
@@ -221,6 +250,19 @@ class Handler(SimpleHTTPRequestHandler):
             return
         secret = admin_password()
         if path == "/api/auth":
+            ip = self.client_address[0]
+            wait = retry_after(ip)
+            if wait:
+                self.send_response(429)
+                body = b'{"error":"too many attempts"}'
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Retry-After", str(wait))
+                self.send_header("X-Robots-Tag", "noindex, nofollow")
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if not secret:
                 self._send(401, b'{"error":"unauthorized"}')
                 return
@@ -231,8 +273,10 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_error(400)
                 return
             if not password_matches(password if isinstance(password, str) else "", secret):
+                record_failure(ip)
                 self._send(401, b'{"error":"unauthorized"}')
                 return
+            clear_failures(ip)
             self._send(204, cookie=session_cookie(issue_token(secret), self._secure()))
             return
         if not secret or not self._authed():
