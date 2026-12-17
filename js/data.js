@@ -4,8 +4,8 @@
    ========================================================= */
 
 // WhatsApp number that receives requests (international format, digits only).
-// First business line: +961 76 767 613
-window.ISK_WHATSAPP = "96176767613";
+// First business line: +961 76 737 613
+window.ISK_WHATSAPP = "96176737613";
 
 // Opening hours. days: 0 Sunday … 6 Saturday. Times are 24-hour HH:MM.
 window.ISK_HOURS_DEFAULT = { days: [1, 2, 3, 4, 5, 6], open: "09:00", close: "17:00" };
