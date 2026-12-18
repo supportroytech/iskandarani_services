@@ -83,7 +83,7 @@
       "contact.address": "شارع 42، المصيطبة، بيروت", "contact.hours": "الإثنين – السبت، 9:00 – 17:00",
       "contact.mapTitle": "موقع إسكندراني على خرائط غوغل",
       "footer.about": "خدمات السفر، الترجمة، المعاملات الرسمية والخدمات الطلابية. نحوّل أحلامك إلى خطة، والخطة إلى إنجاز.",
-      "footer.services": "الأقسام", "footer.links": "روابط", "footer.rights": "جميع الحقوق محفوظة.",
+      "footer.services": "الأقسام", "footer.links": "روابط", "footer.privacy": "سياسة الخصوصية", "footer.rights": "جميع الحقوق محفوظة.",
       "modal.docs": "المستندات المطلوبة عادةً", "modal.details": "تفاصيل الطلب", "modal.notes": "ملاحظات إضافية",
       "modal.notesPh": "أي معلومة تساعدنا في معاملتك…", "modal.add": "أضف إلى طلباتي", "modal.orderNow": "اطلب الآن", "modal.update": "حفظ التعديلات",
       "modal.required": "هذا الحقل مطلوب",
@@ -179,7 +179,7 @@
       "contact.address": "Street 42, Mousaitbeh, Beirut", "contact.hours": "Mon – Sat, 9:00 – 17:00",
       "contact.mapTitle": "Iskandarani on Google Maps",
       "footer.about": "Travel, translation, official processing and student services. Turning your dreams into a plan, and the plan into achievement.",
-      "footer.services": "Categories", "footer.links": "Links", "footer.rights": "All rights reserved.",
+      "footer.services": "Categories", "footer.links": "Links", "footer.privacy": "Privacy policy", "footer.rights": "All rights reserved.",
       "modal.docs": "Documents usually required", "modal.details": "Request details", "modal.notes": "Additional notes",
       "modal.notesPh": "Anything that helps us with your request…", "modal.add": "Add to my requests", "modal.orderNow": "Request now", "modal.update": "Save changes",
       "modal.required": "This field is required",
@@ -554,12 +554,40 @@
       saveCustomer();
       coStep = 3;
     } else if (coStep === 3) {
-      window.open(waLink(buildMessage()), "_blank", "noopener");
+      const message = buildMessage();
+      saveSubmission(message).catch(() => { /* WhatsApp still opens */ });
+      window.open(waLink(message), "_blank", "noopener");
       $("#doneRef").textContent = orderRef;
       coStep = 4;
     }
     renderCheckout();
     $(".drawer-body").scrollTop = 0;
+  }
+
+  async function saveSubmission(message) {
+    const c = customer();
+    const body = {
+      ref: orderRef,
+      lang,
+      customer: c,
+      message,
+      services: basket.map((b) => {
+        const s = svcById(b.serviceId);
+        return {
+          serviceId: b.serviceId,
+          nameAr: s?.name?.ar || b.serviceId,
+          nameEn: s?.name?.en || b.serviceId,
+          values: b.values || {},
+          notes: b.notes || "",
+        };
+      }),
+    };
+    const res = await fetch("/api/submissions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error("save failed");
   }
 
   /* ---------------- Overlays ---------------- */

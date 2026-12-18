@@ -15,12 +15,18 @@ import time
 ROOT = Path(__file__).resolve().parent
 REQ_FILE = ROOT / "js" / "requirements.json"
 SET_FILE = ROOT / "js" / "settings.json"
+SUB_FILE = ROOT / "js" / "submissions.json"
 MAX_BYTES = 800_000
+MAX_SUB_BYTES = 60_000
+MAX_SUBMISSIONS = 1000
+SUB_RATE_MAX = 12
+SUB_RATE_WINDOW = 60 * 60
 COOKIE = "isk_admin"
 MAX_AGE = 60 * 60 * 12
 MAX_FAILS = 8
 FAIL_WINDOW = 15 * 60
 FAILS = {}
+SUB_HITS = {}
 
 
 def normalize_secret(value):
@@ -189,6 +195,99 @@ def sanitize_settings(data):
     }
 
 
+def clip(value, max_len):
+    return str(value or "").strip()[:max_len]
+
+
+def sanitize_values(raw):
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    for key, value in list(raw.items())[:40]:
+        sid = str(key).replace("_", "").replace("-", "")
+        if not sid.isalnum():
+            continue
+        out[str(key)] = clip(value, 500)
+    return out
+
+
+def sanitize_submission(data):
+    if not isinstance(data, dict):
+        raise ValueError("submission")
+    customer = data.get("customer") if isinstance(data.get("customer"), dict) else {}
+    name = clip(customer.get("name"), 120)
+    phone = clip(customer.get("phone"), 40)
+    if not name or not phone:
+        raise ValueError("customer")
+    delivery = "delivery" if customer.get("delivery") == "delivery" else "pickup"
+    contact = customer.get("contact") if customer.get("contact") in ("whatsapp", "call", "email") else "whatsapp"
+    services = []
+    for item in (data.get("services") if isinstance(data.get("services"), list) else [])[:20]:
+        if not isinstance(item, dict):
+            continue
+        service_id = clip(item.get("serviceId"), 80)
+        if not service_id.replace("-", "").isalnum():
+            continue
+        services.append({
+            "serviceId": service_id,
+            "nameAr": clip(item.get("nameAr"), 200),
+            "nameEn": clip(item.get("nameEn"), 200),
+            "values": sanitize_values(item.get("values")),
+            "notes": clip(item.get("notes"), 1000),
+        })
+    if not services:
+        raise ValueError("services")
+    ref = clip(data.get("ref"), 40) or f"ISK-{int(time.time())}"
+    return {
+        "ref": ref,
+        "lang": "en" if data.get("lang") == "en" else "ar",
+        "customer": {
+            "name": name,
+            "phone": phone,
+            "email": clip(customer.get("email"), 160),
+            "address": clip(customer.get("address"), 400),
+            "delivery": delivery,
+            "contact": contact,
+            "notes": clip(customer.get("notes"), 1000),
+        },
+        "services": services,
+        "message": clip(data.get("message"), 8000),
+    }
+
+
+def load_submissions():
+    if not SUB_FILE.exists():
+        return []
+    try:
+        data = json.loads(SUB_FILE.read_text(encoding="utf-8") or "[]")
+        return data if isinstance(data, list) else []
+    except (json.JSONDecodeError, OSError):
+        return []
+
+
+def save_submissions(items):
+    SUB_FILE.write_text(json.dumps(items[:MAX_SUBMISSIONS], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def sub_retry_after(ip, now=None):
+    current = time.time() if now is None else now
+    bucket = SUB_HITS.get(ip)
+    if not bucket or current >= bucket["until"]:
+        return 0
+    if bucket["count"] >= SUB_RATE_MAX:
+        return max(1, int(bucket["until"] - current + 0.999))
+    return 0
+
+
+def sub_record(ip, now=None):
+    current = time.time() if now is None else now
+    bucket = SUB_HITS.get(ip)
+    if not bucket or current >= bucket["until"]:
+        bucket = {"count": 0, "until": current + SUB_RATE_WINDOW}
+    bucket["count"] += 1
+    SUB_HITS[ip] = bucket
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -200,6 +299,23 @@ class Handler(SimpleHTTPRequestHandler):
         if path.rstrip("/") in ("/admin", "/admin.html"):
             self.send_header("X-Robots-Tag", "noindex, nofollow")
         super().end_headers()
+
+    def send_error(self, code, message=None, explain=None):
+        page = {404: "404.html", 500: "500.html"}.get(code)
+        if page and (ROOT / page).is_file() and self.command in ("GET", "HEAD"):
+            try:
+                body = (ROOT / page).read_bytes()
+                self.send_response(code, message)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(body)
+                return
+            except OSError:
+                pass
+        return super().send_error(code, message, explain)
 
     def _secure(self):
         proto = (self.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip().lower()
@@ -236,7 +352,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         base, _, query = self.path.partition("?")
         name = base.rstrip("/").rsplit("/", 1)[-1]
-        if name == "admin.key" or name == ".dev.vars" or name == ".env" or name.startswith(".env."):
+        if name in ("admin.key", ".dev.vars", ".env", "submissions.json") or name.startswith(".env."):
             self.send_error(404)
             return
         if base.rstrip("/") == "/admin":
@@ -244,18 +360,30 @@ class Handler(SimpleHTTPRequestHandler):
         if base.rstrip("/") == "/api/auth":
             self._send(204 if self._authed() else 401)
             return
+        if base.rstrip("/") == "/api/submissions":
+            if not self._authed():
+                self._send(401, b'{"error":"unauthorized"}')
+                return
+            body = json.dumps({"items": load_submissions()}, ensure_ascii=False).encode("utf-8")
+            self._send(200, body)
+            return
         super().do_GET()
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path not in ("/api/auth", "/api/logout", "/api/requirements", "/api/settings"):
+        if path not in ("/api/auth", "/api/logout", "/api/requirements", "/api/settings", "/api/submissions"):
             self.send_error(404)
             return
         if not self._same_site():
             self._send(403, b'{"error":"forbidden"}')
             return
         length = int(self.headers.get("Content-Length", "0") or 0)
-        limit = 4096 if path in ("/api/auth", "/api/logout") else MAX_BYTES
+        if path in ("/api/auth", "/api/logout"):
+            limit = 4096
+        elif path == "/api/submissions":
+            limit = MAX_SUB_BYTES
+        else:
+            limit = MAX_BYTES
         if length > limit:
             self.send_error(413)
             return
@@ -293,6 +421,37 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             clear_failures(ip)
             self._send(204, cookie=session_cookie(issue_token(secret), self._secure()))
+            return
+        if path == "/api/submissions":
+            ip = self.client_address[0]
+            wait = sub_retry_after(ip)
+            if wait:
+                self.send_response(429)
+                body = b'{"error":"too many requests"}'
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Retry-After", str(wait))
+                self.send_header("X-Robots-Tag", "noindex, nofollow")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            try:
+                payload = json.loads(raw.decode("utf-8") or "{}")
+                clean = sanitize_submission(payload)
+            except (ValueError, json.JSONDecodeError, UnicodeDecodeError):
+                self.send_error(400)
+                return
+            sub_record(ip)
+            entry = {
+                "id": hashlib.sha256(f"{time.time()}-{ip}-{clean['ref']}".encode()).hexdigest()[:32],
+                "createdAt": int(time.time() * 1000),
+                **clean,
+            }
+            items = load_submissions()
+            items.insert(0, entry)
+            save_submissions(items)
+            self._send(201, json.dumps({"id": entry["id"], "ref": entry["ref"]}, ensure_ascii=False).encode("utf-8"))
             return
         if not secret or not self._authed():
             self._send(401, b'{"error":"unauthorized"}')

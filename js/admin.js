@@ -14,6 +14,8 @@
   let view = "service";
   let filter = "";
   let hours = window.ISK_normalizeHours(window.ISK_HOURS_DEFAULT);
+  let submissions = [];
+  let subFilter = "";
 
   function toast(msg) {
     const el = $("#toast");
@@ -165,19 +167,151 @@
     paintHoursPreview();
   }
 
+  function clearSideActive() {
+    $("#settingsBtn").classList.remove("active");
+    $("#subsBtn").classList.remove("active");
+  }
+
   function openSettings() {
     if (view === "service") readEditor();
     view = "settings";
     current = null;
     renderList();
+    clearSideActive();
     $("#settingsBtn").classList.add("active");
     renderSettings();
+  }
+
+  async function openSubmissions() {
+    if (view === "service") readEditor();
+    view = "submissions";
+    current = null;
+    renderList();
+    clearSideActive();
+    $("#subsBtn").classList.add("active");
+    $("#editor").innerHTML = `<h2>الطلبات الواردة</h2><p class="hint">جاري التحميل…</p>`;
+    try {
+      const res = await fetch("/api/submissions", { cache: "no-store" });
+      if (res.status === 401) {
+        showGate();
+        return;
+      }
+      if (!res.ok) throw new Error("load");
+      const data = await res.json();
+      submissions = Array.isArray(data.items) ? data.items : [];
+    } catch {
+      submissions = [];
+      toast("تعذّر تحميل الطلبات");
+    }
+    renderSubmissions();
+  }
+
+  function formatWhen(ms) {
+    const d = new Date(ms || 0);
+    if (Number.isNaN(d.getTime())) return "—";
+    return d.toLocaleString("ar-LB", { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function filteredSubs() {
+    const q = subFilter.trim().toLowerCase();
+    if (!q) return submissions;
+    return submissions.filter((item) => {
+      const c = item.customer || {};
+      const hay = [
+        item.ref, c.name, c.phone, c.email, c.address, c.notes,
+        ...(item.services || []).flatMap((s) => [s.serviceId, s.nameAr, s.nameEn, s.notes]),
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderSubmissions() {
+    const list = filteredSubs();
+    $("#editor").innerHTML = `
+      <div class="subs-head">
+        <div>
+          <h2>الطلبات الواردة</h2>
+          <p class="hint">كل من يملأ نموذج الطلب على الموقع يُحفظ هنا. ${esc(String(submissions.length))} طلب محفوظ.</p>
+        </div>
+        <div class="subs-actions">
+          <button type="button" class="btn btn-ghost" id="refreshSubs">تحديث</button>
+          <button type="button" class="btn btn-gold" id="downloadCsv" ${submissions.length ? "" : "disabled"}>تنزيل CSV</button>
+          <button type="button" class="btn btn-ghost" id="downloadJson" ${submissions.length ? "" : "disabled"}>تنزيل JSON</button>
+        </div>
+      </div>
+      <label class="admin-search subs-search">
+        <input id="subFilter" type="search" placeholder="ابحث بالاسم أو الهاتف أو رقم الطلب…" value="${esc(subFilter)}" />
+      </label>
+      ${list.length ? `<div class="subs-list">${list.map((item) => {
+        const c = item.customer || {};
+        const services = (item.services || []).map((s) => esc(s.nameAr || s.nameEn || s.serviceId)).join(" · ");
+        return `<article class="sub-card">
+          <header>
+            <strong dir="ltr">${esc(item.ref || "—")}</strong>
+            <time dir="ltr">${esc(formatWhen(item.createdAt))}</time>
+          </header>
+          <p><span>الاسم</span>${esc(c.name || "—")}</p>
+          <p><span>الهاتف</span><span dir="ltr">${esc(c.phone || "—")}</span></p>
+          ${c.email ? `<p><span>البريد</span><span dir="ltr">${esc(c.email)}</span></p>` : ""}
+          <p><span>العنوان</span>${esc(c.address || "—")}</p>
+          <p><span>التسليم</span>${c.delivery === "delivery" ? "توصيل" : "استلام من المكتب"}</p>
+          <p><span>التواصل</span>${esc(c.contact || "whatsapp")}</p>
+          <p><span>الخدمات</span>${services || "—"}</p>
+          ${c.notes ? `<p><span>ملاحظات</span>${esc(c.notes)}</p>` : ""}
+        </article>`;
+      }).join("")}</div>` : `<p class="admin-empty">لا طلبات بعد. ستظهر هنا بعد إرسال نموذج من الموقع.</p>`}`;
+  }
+
+  function csvEscape(value) {
+    const text = String(value ?? "");
+    if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+    return text;
+  }
+
+  function downloadBlob(filename, mime, content) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadJson() {
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadBlob(`iskandarani-submissions-${stamp}.json`, "application/json;charset=utf-8", JSON.stringify(submissions, null, 2));
+    toast("تم تنزيل ملف JSON");
+  }
+
+  function downloadCsv() {
+    const headers = [
+      "createdAt", "ref", "lang", "name", "phone", "email", "address",
+      "delivery", "contact", "customerNotes", "services", "serviceNotes", "message",
+    ];
+    const rows = submissions.map((item) => {
+      const c = item.customer || {};
+      const services = (item.services || []).map((s) => s.nameAr || s.nameEn || s.serviceId).join(" | ");
+      const serviceNotes = (item.services || []).map((s) => s.notes).filter(Boolean).join(" | ");
+      return [
+        item.createdAt ? new Date(item.createdAt).toISOString() : "",
+        item.ref, item.lang, c.name, c.phone, c.email, c.address,
+        c.delivery, c.contact, c.notes, services, serviceNotes, item.message,
+      ].map(csvEscape).join(",");
+    });
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadBlob(
+      `iskandarani-submissions-${stamp}.csv`,
+      "text/csv;charset=utf-8",
+      "\ufeff" + [headers.join(","), ...rows].join("\n"),
+    );
+    toast("تم تنزيل ملف CSV");
   }
 
   function openService(id) {
     if (view === "service") readEditor();
     view = "service";
-    $("#settingsBtn").classList.remove("active");
+    clearSideActive();
     current = id;
     renderList();
     renderEditor();
@@ -234,7 +368,7 @@
     $("#app").hidden = false;
     $("#logoutBtn").hidden = false;
     view = "service";
-    $("#settingsBtn").classList.remove("active");
+    clearSideActive();
     if (!current) current = SERVICES[0].id;
     renderList();
     renderEditor();
@@ -280,8 +414,15 @@
   });
 
   $("#settingsBtn").addEventListener("click", openSettings);
+  $("#subsBtn").addEventListener("click", () => { openSubmissions(); });
   $("#filter").addEventListener("input", (e) => { filter = e.target.value; renderList(); });
-  $("#editor").addEventListener("input", () => { if (view === "settings") paintHoursPreview(); });
+  $("#editor").addEventListener("input", (e) => {
+    if (view === "settings") paintHoursPreview();
+    if (e.target.id === "subFilter") {
+      subFilter = e.target.value;
+      renderSubmissions();
+    }
+  });
   $("#editor").addEventListener("change", () => { if (view === "settings") paintHoursPreview(); });
 
   $("#app").addEventListener("click", (e) => {
@@ -295,6 +436,9 @@
     }
     if (e.target.id === "saveBtn") { save(); return; }
     if (e.target.id === "saveHoursBtn") { saveHours(); return; }
+    if (e.target.id === "downloadCsv") { downloadCsv(); return; }
+    if (e.target.id === "downloadJson") { downloadJson(); return; }
+    if (e.target.id === "refreshSubs") { openSubmissions(); return; }
     const del = e.target.closest("[data-del]");
     if (del) {
       readEditor();

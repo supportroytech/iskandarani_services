@@ -22,7 +22,13 @@ export async function onRequest(context) {
   const url = new URL(context.request.url);
   const path = url.pathname;
   const file = path.split("/").pop() || "";
-  if (file === "admin.key" || file === ".dev.vars" || file === ".env" || file.startsWith(".env.")) {
+  if (
+    file === "admin.key"
+    || file === ".dev.vars"
+    || file === ".env"
+    || file === "submissions.json"
+    || file.startsWith(".env.")
+  ) {
     return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
   }
   if (context.request.method === "GET" && (path === "/js/requirements.json" || path === "/js/settings.json")) {

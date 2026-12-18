@@ -1,19 +1,29 @@
-# Iskandarani — Demo Website
+# Iskandarani — Website
 
-A static demo of the Iskandarani site (Travel • Translation • Processing • Student Services). It has no backend. Requests are sent on WhatsApp.
+Arabic/English site for Iskandarani (Travel • Translation • Processing • Student Services). Visitors pick services, fill a form, and finish on WhatsApp. Admins edit required documents and review saved form submissions.
 
-## Open it
-Double-click `index.html`, or serve the folder (for example `npx http-server .`).
-- Arabic is the default (RTL).
-- Use the EN / عربي button in the header to switch. `?lang=en` opens the English version.
+## Run locally
+```bash
+ADMIN_PASSWORD='your-password' python3 serve.py
+```
+Open http://127.0.0.1:8765/ — admin at http://127.0.0.1:8765/admin
 
 ## Structure
-- `index.html`: page sections, modal and checkout drawer
-- `css/styles.css`: navy and gold theme, RTL/LTR, responsive
-- `js/data.js`: categories, services, required documents and form fields per service (bilingual)
-- `js/app.js`: language switching, filters and search, "My requests" basket, WhatsApp message builder
+- `index.html` — public site
+- `admin.html` — requirements editor + incoming submissions + CSV/JSON download
+- `privacy.html` — privacy policy
+- `404.html` / `500.html` — production error pages
+- `robots.txt` / `sitemap.xml` — SEO
+- `_headers` — Cloudflare Pages security headers
+- `js/` — catalogue, UI, admin, published JSON
+- `functions/` — Cloudflare Pages API (auth, settings, requirements, submissions)
+- `serve.py` — local server with the same API behaviour
+
+## Form submissions
+When a visitor sends a request from checkout, the payload is saved via `POST /api/submissions` (also opens WhatsApp). Admins see records under **الطلبات الواردة** and can download CSV or JSON. The raw file `js/submissions.json` is never publicly served.
 
 ## Before going live
-- Put the real WhatsApp number in `window.ISK_WHATSAPP` in `js/data.js` (it is a placeholder now).
-- Replace the placeholder phone, email, address and hours in the Contact section of `index.html`.
-- Confirm the Travel and Sworn Translation services. They come from the logo, not from the client's list.
+- Set `ADMIN_PASSWORD` (and Cloudflare Pages secret of the same name).
+- Bind KV namespace `ISK_STORE` for published requirements/settings/submissions on Pages.
+- Confirm `window.ISK_WHATSAPP` in `js/data.js`.
+- Update `https://iskandarani.com` in `robots.txt`, `sitemap.xml`, and Open Graph tags in `index.html` if the live domain differs.

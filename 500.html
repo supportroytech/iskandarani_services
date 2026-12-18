@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>خطأ في الخادم | Iskandarani</title>
+  <link rel="icon" href="assets/logo-square.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
+  <style>
+    .error-page {
+      min-height: 100dvh; display: grid; place-items: center; padding: 40px 20px;
+      background:
+        radial-gradient(ellipse at 80% 0%, rgba(198, 160, 78, .16), transparent 40%),
+        linear-gradient(160deg, #0b1f3a 0%, #123056 55%, #0b1f3a 100%);
+      color: #fff; text-align: center;
+    }
+    .error-page .panel {
+      width: min(520px, 100%); background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12); border-radius: 28px; padding: 42px 28px;
+      backdrop-filter: blur(8px);
+    }
+    .error-page img { height: 56px; margin: 0 auto 22px; display: block; border-radius: 10px; }
+    .error-page .code { color: #c6a04e; font-weight: 700; letter-spacing: .08em; margin: 0 0 8px; }
+    .error-page h1 { font-family: var(--font-head, Amiri, serif); font-size: clamp(32px, 6vw, 48px); margin: 0 0 12px; }
+    .error-page p { color: rgba(255,255,255,.78); margin: 0 0 28px; line-height: 1.7; }
+    .error-page .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <main class="error-page">
+    <div class="panel">
+      <img src="assets/logo-square.jpg" alt="Iskandarani" />
+      <p class="code">500</p>
+      <h1>حدث خطأ مؤقت</h1>
+      <p>نواجه مشكلة تقنية الآن. حاول مجدداً بعد لحظات، أو راسلنا على واتساب لمتابعة طلبك.</p>
+      <div class="actions">
+        <a class="btn btn-gold" href="/">العودة للرئيسية</a>
+        <a class="btn btn-wa" href="https://wa.me/96176737613" target="_blank" rel="noopener">واتساب</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

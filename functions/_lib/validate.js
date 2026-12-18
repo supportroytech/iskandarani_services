@@ -57,3 +57,60 @@ export function sanitizeSettings(data) {
     hours: { days, open: clock(hours.open), close: clock(hours.close) },
   };
 }
+
+function clip(value, max) {
+  return String(value == null ? "" : value).trim().slice(0, max);
+}
+
+function sanitizeValues(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [key, value] of Object.entries(raw).slice(0, 40)) {
+    if (!isAlnum(String(key).replace(/[_-]/g, ""))) continue;
+    out[key] = clip(value, 500);
+  }
+  return out;
+}
+
+/** Public checkout payload: customer + selected services. */
+export function sanitizeSubmission(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("submission");
+  const customer = data.customer && typeof data.customer === "object" ? data.customer : {};
+  const name = clip(customer.name, 120);
+  const phone = clip(customer.phone, 40);
+  if (!name || !phone) throw new Error("customer");
+  const delivery = customer.delivery === "delivery" ? "delivery" : "pickup";
+  const contact = ["whatsapp", "call", "email"].includes(customer.contact) ? customer.contact : "whatsapp";
+  const servicesIn = Array.isArray(data.services) ? data.services.slice(0, 20) : [];
+  const services = [];
+  for (const item of servicesIn) {
+    if (!item || typeof item !== "object") continue;
+    const serviceId = clip(item.serviceId, 80);
+    if (!isAlnum(serviceId.replace(/-/g, ""))) continue;
+    services.push({
+      serviceId,
+      nameAr: clip(item.nameAr, 200),
+      nameEn: clip(item.nameEn, 200),
+      values: sanitizeValues(item.values),
+      notes: clip(item.notes, 1000),
+    });
+  }
+  if (!services.length) throw new Error("services");
+  const lang = data.lang === "en" ? "en" : "ar";
+  const ref = clip(data.ref, 40) || `ISK-${Date.now().toString(36).toUpperCase()}`;
+  return {
+    ref,
+    lang,
+    customer: {
+      name,
+      phone,
+      email: clip(customer.email, 160),
+      address: clip(customer.address, 400),
+      delivery,
+      contact,
+      notes: clip(customer.notes, 1000),
+    },
+    services,
+    message: clip(data.message, 8000),
+  };
+}
