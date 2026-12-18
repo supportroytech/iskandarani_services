@@ -26,4 +26,4 @@ When a visitor sends a request from checkout, the payload is saved via `POST /ap
 - Set `ADMIN_PASSWORD` (and Cloudflare Pages secret of the same name).
 - Bind KV namespace `ISK_STORE` for published requirements/settings/submissions on Pages.
 - Confirm `window.ISK_WHATSAPP` in `js/data.js`.
-- Update `https://iskandarani.com` in `robots.txt`, `sitemap.xml`, and Open Graph tags in `index.html` if the live domain differs.
+- Live domain is `https://iskandarani-services.com` (Porkbun + Cloudflare DNS via Roy Tech).

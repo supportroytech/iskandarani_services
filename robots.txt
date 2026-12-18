@@ -5,4 +5,4 @@ Disallow: /admin.html
 Disallow: /api/
 Disallow: /js/submissions.json
 
-Sitemap: https://iskandarani.com/sitemap.xml
+Sitemap: https://iskandarani-services.com/sitemap.xml
